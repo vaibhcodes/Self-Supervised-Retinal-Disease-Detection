@@ -1,0 +1,67 @@
+exp_name: main_224
+mode: main
+source_size: 224
+image_size: 224
+data_dir: data/octmnist_224
+artifacts_dir: artifacts/main_224
+num_classes: 4
+class_names:
+  - CNV
+  - DME
+  - Drusen
+  - Normal
+num_workers: 2
+pin_memory: true
+seed: 42
+prefer_bf16: true
+channels_last: true
+
+pretrain:
+  backbone: resnet18
+  proj_hidden_dim: 512
+  proj_out_dim: 128
+  aug_versions:
+    - aug_v1
+    - aug_v2
+    - aug_v3
+  epochs: 50
+  micro_batch_size: 64
+  grad_accum_steps: 4
+  effective_batch_size: 256
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  temperature: 0.2
+  warmup_epochs: 5
+  val_probe_train_frac: 0.1
+
+finetune:
+  inits:
+    - scratch
+    - imagenet
+    - simclr
+  budgets:
+    - 1
+    - 5
+    - 10
+    - 25
+    - 50
+    - 100
+  seeds:
+    - 42
+    - 123
+    - 456
+  max_epochs: 40
+  patience: 10
+  batch_size: 64
+  backbone_lr: 1.0e-4
+  head_lr: 1.0e-3
+  scratch_lr: 3.0e-4
+  weight_decay: 1.0e-4
+  dropout: 0.2
+  class_weighted_loss: false
+
+eval:
+  batch_size: 64
+  num_ece_bins: 15
+  gradcam_samples_per_class: 1
+  dpi: 300

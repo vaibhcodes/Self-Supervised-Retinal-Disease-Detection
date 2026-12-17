@@ -1,0 +1,25 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Datasets & large binary artifacts (never commit raw OCTMNIST or checkpoints)
+/data/
+/artifacts/
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
