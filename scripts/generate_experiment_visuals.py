@@ -109,6 +109,7 @@ def render_experimental_design(cfg: dict[str, Any], out_svg: Path) -> Path:
 
     out_svg.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_svg, format="svg", facecolor="white", bbox_inches="tight")
+    fig.savefig(out_svg.with_suffix(".png"), format="png", dpi=300, facecolor="white", bbox_inches="tight")
     plt.close(fig)
     return out_svg
 

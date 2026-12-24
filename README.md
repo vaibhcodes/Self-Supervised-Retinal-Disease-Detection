@@ -27,14 +27,14 @@ Controlled **ResNet-18** benchmark evaluating whether in-domain **SimCLR** self-
 
 ## Sample Retinal OCT Images
 
-<p align="center">
-  <img src="docs/images/dataset_overview.png" alt="OCTMNIST four-class overview showing CNV, DME, Drusen, and Normal retinal B-scans" width="95%">
-</p>
+![OCTMNIST four-class overview showing CNV, DME, Drusen, and Normal retinal B-scans](docs/images/dataset_overview.png)
 
 - **CNV (Choroidal Neovascularization, `n = 33,484` train):** Abnormal blood vessel growth beneath the retina causing subretinal fluid and layer disruption.
 - **DME (Diabetic Macular Edema, `n = 10,213` train):** Intraretinal fluid accumulation and macular thickening.
 - **Drusen (`n = 7,754` train):** Extracellular deposits beneath the retinal pigment epithelium (minority class, ~`6×` fewer scans than `Normal`).
 - **Normal (`n = 46,026` train):** Intact, healthy retinal layer architecture.
+
+![3x4 grid of real OCTMNIST training scans across CNV, DME, Drusen, and Normal](docs/images/sample_oct_images.png)
 
 ---
 
@@ -46,9 +46,7 @@ Expert clinical annotation of retinal OCT B-scans is slow, expensive, and scarce
 
 ## System Architecture
 
-<p align="center">
-  <img src="docs/images/system_architecture.png" alt="Six-phase system architecture diagram enforcing strict train, validation, and test isolation" width="98%">
-</p>
+![Six-phase system architecture diagram enforcing strict train, validation, and test isolation](docs/images/system_architecture.png)
 
 1. **Phase 1 — Data Acquisition:** Downloads `OCTMNIST` (`109,309` scans) and caches official `train`, `val`, and `test` splits as `uint8` `.npy` arrays.
 2. **Phase 2 — Data Preparation:** Runs MD5 duplicate auditing, OCT-safe augmentations (no vertical flips), and deterministic stratified sampling (`splits.json`).
@@ -56,8 +54,6 @@ Expert clinical annotation of retinal OCT B-scans is slow, expensive, and scarce
 4. **Phase 4 — Downstream Training:** Fine-tunes `54` runs (`6` budgets × `3` seeds × `3` inits) with checkpointing (`--resume`) and `val_macro_f1` early stopping.
 5. **Phase 5 — Model Evaluation:** Single-pass evaluation on the untouched `1,000`-scan `test` split plus validation-fitted confidence calibration.
 6. **Phase 6 — Research Analysis:** Generates label-efficiency curves, matched-seed statistics, and `ResNet-18` Grad-CAM visualizations.
-
-*(Editable source: [system_architecture.dot](docs/architecture/system_architecture.dot) · Vector SVG: [system_architecture.svg](docs/images/system_architecture.svg))*
 
 ---
 
@@ -68,24 +64,11 @@ Expert clinical annotation of retinal OCT B-scans is slow, expensive, and scarce
 - **Data Integrity Audit:** Reproducing the `28×28` MD5 audit revealed **`1,334` unique shared hashes** between `train` and `val` (`1,349` val scans, `12.45%` of `val`, `44` with conflicting labels) due to MedMNIST's un-deduplicated 9:1 split of Kermany et al.'s training archive, while **`train_vs_test = 0`** and **`val_vs_test = 0`**. A secondary deduplicated validation protocol (`9,391` strict unique scans) is provided in `src/data/dedup_validation.py`.
 - **Known Limitation:** `octmnist.npz` contains no patient identifiers, so patient-level independence cannot be verified. See [docs/data_leakage_analysis.md](docs/data_leakage_analysis.md).
 
-<p align="center">
-  <img src="docs/images/preprocessing_pipeline.png" alt="OCTMNIST preprocessing pipeline from 28x28 uint8 to 64x64 normalized tensor" width="88%">
-</p>
+![OCTMNIST preprocessing pipeline from 28x28 uint8 to 64x64 normalized tensor](docs/images/preprocessing_pipeline.png)
 
-<details>
-<summary>View representative 3×4 sample grid, resolution comparison (28×28 vs 64×64 vs 224×224), and individual augmentations</summary>
+![Resolution comparison between native 28x28 and bicubic-resized 64x64 and 224x224 scans](docs/images/resolution_comparison.png)
 
-<p align="center">
-  <img src="docs/images/sample_oct_images.png" alt="3x4 grid of real OCTMNIST training scans across CNV, DME, Drusen, and Normal" width="90%">
-</p>
-<p align="center">
-  <img src="docs/images/resolution_comparison.png" alt="Resolution comparison between native 28x28 and bicubic-resized 64x64 and 224x224 scans" width="85%">
-</p>
-<p align="center">
-  <img src="docs/images/augmentation_examples.png" alt="Implemented OCT-safe augmentations including crop, horizontal flip, affine, jitter, blur, and noise" width="90%">
-</p>
-
-</details>
+![Implemented OCT-safe augmentations including crop, horizontal flip, affine, jitter, blur, and noise](docs/images/augmentation_examples.png)
 
 ---
 
@@ -93,9 +76,7 @@ Expert clinical annotation of retinal OCT B-scans is slow, expensive, and scarce
 
 SimCLR learns representations **without classification labels** by pulling two differently augmented views of the same OCT scan together while pushing away views from other scans in the batch.
 
-<p align="center">
-  <img src="docs/images/simclr_architecture.png" alt="SimCLR two-view shared ResNet-18 encoder, MLP projection head, NT-Xent loss, and downstream transfer" width="98%">
-</p>
+![SimCLR two-view shared ResNet-18 encoder, MLP projection head, NT-Xent loss, and downstream transfer](docs/images/simclr_architecture.png)
 
 - **Encoder & Projector (`src/models/simclr.py`):** Shared-weight `ResNet-18` ($f(\cdot) \to h \in \mathbb{R}^{512}$) followed by a 2-layer MLP projection head $g(\cdot)$ (`512 → 512 [BN+ReLU] → 128`) and $L_2$ normalization ($z \in \mathbb{R}^{128}$). Downstream fine-tuning discards $g(\cdot)$ and transfers `best_encoder.pt` to `Dropout(0.2) + Linear(512, 4)`.
 - **NT-Xent Objective (`src/losses/nt_xent.py`):** For a positive pair $(i, j)$ in an effective batch of $N = 256$ scans ($2N = 512$ views, computed via two-pass GradCache with `micro_batch_size = 64`), the loss with temperature $\tau = 0.2$ is:
@@ -104,37 +85,19 @@ $$\ell(i, j) = -\log \frac{\exp\big(\mathrm{sim}(z_i, z_j) / \tau\big)}{\sum_{k=
 
 where $\mathrm{sim}(u, v) = u^\top v$ is cosine similarity on $L_2$-normalized embeddings and $\mathbf{1}_{[k \neq i]}$ masks self-similarity.
 
-<details>
-<summary>View SimCLR positive pairs across all four OCTMNIST classes</summary>
-
-<p align="center">
-  <img src="docs/images/contrastive_pairs.png" alt="SimCLR positive pairs across CNV, DME, Drusen, and Normal" width="75%">
-</p>
-
-</details>
+![SimCLR positive pairs across CNV, DME, Drusen, and Normal](docs/images/contrastive_pairs.png)
 
 ---
 
 ## Experimental Design
 
-<p align="center">
-  <img src="docs/images/experimental_design.svg" alt="Experimental design diagram showing 3 initializations x 6 label budgets x 3 seeds = 54 runs" width="95%">
-</p>
+![Experimental design diagram showing 3 initializations x 6 label budgets x 3 seeds = 54 runs](docs/images/experimental_design.png)
 
 All `54` runs reuse identical stratified subsets (`splits.json`), `ResNet-18` architecture, `AdamW` + `CosineAnnealingLR`, and `val_macro_f1` early stopping. Currently, `2 / 54` pilot runs have completed locally and `52 / 54` are pending execution:
 
-<p align="center">
-  <img src="docs/images/experiment_status.png" alt="Live 54-run experiment status matrix showing 2 completed and 52 pending runs" width="95%">
-</p>
+![Live 54-run experiment status matrix showing 2 completed and 52 pending runs](docs/images/experiment_status.png)
 
-<details>
-<summary>View labeled-data waffle grid across 1%–100% budgets</summary>
-
-<p align="center">
-  <img src="docs/images/label_efficiency.png" alt="10x10 waffle grid showing labeled vs unlabeled training scan counts for 1% to 100% budgets" width="88%">
-</p>
-
-</details>
+![10x10 waffle grid showing labeled vs unlabeled training scan counts for 1% to 100% budgets](docs/images/label_efficiency.png)
 
 ---
 
@@ -148,28 +111,15 @@ All `54` runs reuse identical stratified subsets (`splits.json`), `ResNet-18` ar
 | `imagenet_b1_s42` (`1%`) | `val` | `0.6184` | `0.8041` | `0.6202` | `0.8896` | `0.1315` | `137.97` | `0.2468` |
 | `simclr_b1_s42` (`1%`) | — | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
 
-<p align="center">
-  <img src="docs/images/results/train_val_loss_curves.png" alt="Training and validation loss curves and validation Macro-F1 convergence for scratch_b1_s42 and imagenet_b1_s42" width="92%">
-</p>
+![Training and validation loss curves and validation Macro-F1 convergence for scratch_b1_s42 and imagenet_b1_s42](docs/images/results/train_val_loss_curves.png)
 
-<p align="center">
-  <img src="docs/images/results/confusion_matrices.png" alt="Normalized validation confusion matrices for imagenet_b1_s42 and scratch_b1_s42" width="88%">
-</p>
+![Normalized validation confusion matrices for imagenet_b1_s42 and scratch_b1_s42](docs/images/results/confusion_matrices.png)
 
-<details>
-<summary>View SimCLR pretraining loss (aug_v1), per-class precision/recall/F1, and compute cost plots</summary>
+![SimCLR NT-Xent pretraining loss curve over 15 epochs for aug_v1](docs/images/results/simclr_pretrain_loss.png)
 
-<p align="center">
-  <img src="docs/images/results/simclr_pretrain_loss.png" alt="SimCLR NT-Xent pretraining loss curve over 15 epochs for aug_v1" width="75%">
-</p>
-<p align="center">
-  <img src="docs/images/results/per_class_metrics.png" alt="Per-class precision, recall, and F1 comparison across CNV, DME, Drusen, and Normal" width="92%">
-</p>
-<p align="center">
-  <img src="docs/images/results/compute_cost_and_performance.png" alt="Training time, peak GPU VRAM, and cost vs Macro-F1 comparison" width="92%">
-</p>
+![Per-class precision, recall, and F1 comparison across CNV, DME, Drusen, and Normal](docs/images/results/per_class_metrics.png)
 
-</details>
+![Training time, peak GPU VRAM, and cost vs Macro-F1 comparison](docs/images/results/compute_cost_and_performance.png)
 
 ---
 
@@ -177,21 +127,11 @@ All `54` runs reuse identical stratified subsets (`splits.json`), `ResNet-18` ar
 
 Pure PyTorch **Grad-CAM** (`src/explainability/gradcam.py`) extracts $\mathrm{ReLU}(\sum_k w_k A_k)$ at `ResNet-18` `layer4[-1]`, upsamples to `64×64`, and applies per-sample min-max normalization to `[0, 1]`.
 
-<p align="center">
-  <img src="docs/images/gradcam_examples.png" alt="Grad-CAM examples showing original scan, heatmap, and overlay for correct and incorrect predictions" width="85%">
-</p>
+![Grad-CAM examples showing original scan, heatmap, and overlay for correct and incorrect predictions](docs/images/gradcam_examples.png)
 
-<details>
-<summary>View cross-model Grad-CAM comparison and high-confidence misclassification analysis</summary>
+![Cross-model Grad-CAM comparison between Scratch and ImageNet on identical OCT scans](docs/images/gradcam_comparison.png)
 
-<p align="center">
-  <img src="docs/images/gradcam_comparison.png" alt="Cross-model Grad-CAM comparison between Scratch and ImageNet on identical OCT scans" width="85%">
-</p>
-<p align="center">
-  <img src="docs/images/misclassification_analysis.png" alt="High-confidence misclassifications comparing Scratch and ImageNet spatial attention" width="85%">
-</p>
-
-</details>
+![High-confidence misclassifications comparing Scratch and ImageNet spatial attention](docs/images/misclassification_analysis.png)
 
 - **Limitations:** At `64×64`, `layer4[-1]` is `2×2` (`7×7` at `224×224`), producing coarse spatial overlays. High-confidence errors (`85.7%–100.0%` predicting `CNV` for `DME`/`Drusen`) show that saliency maps reflect logit-activation correlation, **not** clinical causality or localization. See [docs/model_interpretability.md](docs/model_interpretability.md).
 
@@ -230,9 +170,6 @@ oct_ssl_benchmark/
 
 ## Installation and Execution
 
-<details>
-<summary>Expand tested setup, data audit, training, evaluation, resume, and visualization commands</summary>
-
 ```powershell
 # 1. Environment setup (CUDA PyTorch + dependencies)
 pip install -r requirements.txt
@@ -261,8 +198,6 @@ python scripts/generate_research_figures.py --config configs/pilot_28.yaml
 python scripts/generate_gradcam_visuals.py --config configs/pilot_28.yaml --budget 1 --seed 42
 python -m unittest tests/test_data_integrity.py -v
 ```
-
-</details>
 
 ---
 
