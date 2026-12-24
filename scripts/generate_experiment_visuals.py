@@ -109,7 +109,7 @@ def render_experimental_design(cfg: dict[str, Any], out_svg: Path) -> Path:
 
     out_svg.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_svg, format="svg", facecolor="white", bbox_inches="tight")
-    fig.savefig(out_svg.with_suffix(".png"), format="png", dpi=300, facecolor="white", bbox_inches="tight")
+    fig.savefig(out_svg.with_suffix(".png"), format="png", dpi=450, facecolor="white", bbox_inches="tight")
     plt.close(fig)
     return out_svg
 
@@ -159,7 +159,7 @@ def render_label_efficiency(cfg: dict[str, Any], out_png: Path) -> Path:
     fig.text(0.5, 0.015, "Teal cells = labeled training samples available for supervised fine-tuning; Gray cells = unlabeled remainder.", ha="center", fontsize=8.5, color="#475569")
     fig.tight_layout(rect=[0, 0.04, 1, 0.94])
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=300, facecolor="white", bbox_inches="tight")
+    fig.savefig(out_png, dpi=450, facecolor="white", bbox_inches="tight")
     plt.close(fig)
     return out_png
 
@@ -236,7 +236,7 @@ def render_experiment_status(cfg: dict[str, Any], out_png: Path) -> Path:
 
     fig.tight_layout()
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=300, facecolor="white", bbox_inches="tight")
+    fig.savefig(out_png, dpi=450, facecolor="white", bbox_inches="tight")
     plt.close(fig)
     return out_png
 

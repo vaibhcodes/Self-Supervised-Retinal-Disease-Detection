@@ -83,7 +83,7 @@ def _load_completed_runs(cfg: dict[str, Any]) -> tuple[pd.DataFrame, str]:
 def generate_figures(cfg: dict[str, Any], out_dir: Path) -> dict[str, list[str]]:
     sns.set_theme(style="whitegrid", context="paper")
     art_dir = Path(cfg["artifacts_dir"])
-    dpi = int(cfg.get("eval", {}).get("dpi", 300))
+    dpi = max(550, int(cfg.get("eval", {}).get("dpi", 300)))
     df, scope = _load_completed_runs(cfg)
     n_completed = len(df)
     generated: dict[str, list[str]] = {}

@@ -257,7 +257,7 @@ def render_architecture(out_svg: Path, out_png: Path) -> None:
     out_svg.parent.mkdir(parents=True, exist_ok=True)
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_svg, format="svg", facecolor="white", bbox_inches="tight")
-    fig.savefig(out_png, format="png", dpi=300, facecolor="white", bbox_inches="tight")
+    fig.savefig(out_png, format="png", dpi=450, facecolor="white", bbox_inches="tight")
     plt.close(fig)
     print(f"Saved vector SVG: {out_svg}\nSaved 300-DPI PNG: {out_png}")
 

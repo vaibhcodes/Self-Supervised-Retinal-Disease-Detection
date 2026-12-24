@@ -191,7 +191,7 @@ def main() -> None:
     num_classes = int(cfg.get("num_classes", 4))
     class_names = list(cfg.get("class_names", ["CNV", "DME", "Drusen", "Normal"]))
     dropout = float(cfg["finetune"].get("dropout", 0.2))
-    dpi = int(cfg.get("eval", {}).get("dpi", 300))
+    dpi = max(500, int(cfg.get("eval", {}).get("dpi", 300)))
 
     models: dict[str, torch.nn.Module] = {}
     for init_mode in ["scratch", "imagenet", "simclr"]:
