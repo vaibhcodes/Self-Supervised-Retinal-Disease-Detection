@@ -69,7 +69,7 @@ def _render_triplets(
             status = "Correct" if is_ok else "Incorrect"
             st_color = OK_GREEN if is_ok else ERR_RED
 
-            axes[r, 0].imshow(img_u8, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+            axes[r, 0].imshow(img_u8, cmap="gray", vmin=0, vmax=255, interpolation="lanczos")
             axes[r, 0].set_title(f"Original (idx={s['idx']})\nTrue: {class_names[true_cls]}", fontsize=8.8, color=NAVY, fontweight="bold")
 
             axes[r, 1].imshow(cam, cmap="jet", vmin=0.0, vmax=1.0, interpolation="bilinear")
@@ -77,7 +77,7 @@ def _render_triplets(
 
             from PIL import Image as _PILImage
             vis_u8 = np.asarray(_PILImage.fromarray(img_u8, mode="L").resize((cam.shape[1], cam.shape[0]), _PILImage.Resampling.BILINEAR), dtype=np.uint8)
-            axes[r, 2].imshow(vis_u8, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+            axes[r, 2].imshow(vis_u8, cmap="gray", vmin=0, vmax=255, interpolation="lanczos")
             axes[r, 2].imshow(cam, cmap="jet", alpha=0.45, vmin=0.0, vmax=1.0, interpolation="bilinear")
             axes[r, 2].set_title(
                 f"Overlay [{status}]\nPred: {class_names[pred_cls]} ({conf:.1%})",
@@ -132,7 +132,7 @@ def _render_cross_model(
             x = s["tensor"].unsqueeze(0).to(device)
             true_cls = int(s["label"])
 
-            axes[r, 0].imshow(img_u8, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+            axes[r, 0].imshow(img_u8, cmap="gray", vmin=0, vmax=255, interpolation="lanczos")
             axes[r, 0].set_title(f"Original (idx={s['idx']})\nTrue: {class_names[true_cls]}", fontsize=8.8, color=NAVY, fontweight="bold")
             axes[r, 0].set_xticks([])
             axes[r, 0].set_yticks([])
@@ -142,7 +142,7 @@ def _render_cross_model(
                 from PIL import Image as _PILImage
                 vis_u8 = np.asarray(_PILImage.fromarray(img_u8, mode="L").resize((cam.shape[1], cam.shape[0]), _PILImage.Resampling.BILINEAR), dtype=np.uint8)
                 is_ok = pred_cls == true_cls
-                axes[r, c].imshow(vis_u8, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+                axes[r, c].imshow(vis_u8, cmap="gray", vmin=0, vmax=255, interpolation="lanczos")
                 axes[r, c].imshow(cam, cmap="jet", alpha=0.45, vmin=0.0, vmax=1.0, interpolation="bilinear")
                 axes[r, c].set_title(
                     f"{name.upper()} [{'Correct' if is_ok else 'Incorrect'}]\nPred: {class_names[pred_cls]} ({conf:.1%})",

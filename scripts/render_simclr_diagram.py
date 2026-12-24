@@ -78,7 +78,7 @@ def _arrow(
 
 def _place_img(fig: plt.Figure, img_2d: np.ndarray, rect: list[float], title: str, border: str) -> None:
     iax = fig.add_axes(rect)
-    iax.imshow(img_2d, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+    iax.imshow(img_2d, cmap="gray", vmin=0, vmax=255, interpolation="lanczos")
     iax.set_title(title, fontsize=8.0, fontweight="bold", color=border, pad=3)
     iax.set_xticks([])
     iax.set_yticks([])

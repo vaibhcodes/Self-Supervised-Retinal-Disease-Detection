@@ -65,7 +65,7 @@ def plot_preprocessing_pipeline(
         (t_norm[0].numpy(), "Normalized Tensor\n(mean=0.5, std=0.5 → [-1, 1])", -1.0, 1.0),
     ]
     for ax, (arr, title, vmin, vmax) in zip(axes, panels):
-        im = ax.imshow(arr, cmap="gray", vmin=vmin, vmax=vmax, interpolation="nearest")
+        im = ax.imshow(arr, cmap="gray", vmin=vmin, vmax=vmax, interpolation="lanczos")
         ax.set_title(title, fontsize=9.5, fontweight="bold", color=NAVY, pad=6)
         ax.set_xticks([])
         ax.set_yticks([])
@@ -128,7 +128,7 @@ def plot_augmentation_examples(
 
     fig, axes = plt.subplots(2, 4, figsize=(12.0, 6.2), facecolor="white")
     for ax, (arr, lbl) in zip(axes.flat, items):
-        ax.imshow(arr, cmap="gray", vmin=0 if arr.max() > 1.5 else 0.0, vmax=255 if arr.max() > 1.5 else 1.0, interpolation="nearest")
+        ax.imshow(arr, cmap="gray", vmin=0 if arr.max() > 1.5 else 0.0, vmax=255 if arr.max() > 1.5 else 1.0, interpolation="lanczos")
         ax.set_xlabel(lbl, fontsize=8.2, color=NAVY, fontweight="bold", labelpad=5)
         ax.set_xticks([])
         ax.set_yticks([])
@@ -183,7 +183,7 @@ def plot_contrastive_pairs(
         ]
         for c, (arr, vmin, vmax, lbl) in enumerate(row_imgs):
             ax = axes[r, c]
-            ax.imshow(arr, cmap="gray", vmin=vmin, vmax=vmax, interpolation="nearest")
+            ax.imshow(arr, cmap="gray", vmin=vmin, vmax=vmax, interpolation="lanczos")
             if r == 0:
                 ax.set_title(col_titles[c], fontsize=9.2, fontweight="bold", color=NAVY, pad=6)
             ax.set_xlabel(lbl, fontsize=8.0, color=SLATE)

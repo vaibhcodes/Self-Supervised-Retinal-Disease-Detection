@@ -60,7 +60,7 @@ def generate_dataset_overview(
         idx = selected[cls_id][0]
         img = np.asarray(images[idx], dtype=np.uint8)
         ax = axes[col]
-        ax.imshow(img, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+        ax.imshow(img, cmap="gray", vmin=0, vmax=255, interpolation="lanczos")
         ax.set_title(
             f"{short_name} ({full_name})\ntrain n = {train_cnt:,}",
             fontsize=9.5,
@@ -68,7 +68,7 @@ def generate_dataset_overview(
             color=NAVY,
             pad=8,
         )
-        ax.set_xlabel(f"Sample #{idx} (native {native_size}x{native_size})", fontsize=8, color=SLATE)
+        ax.set_xlabel(f"Sample #{idx} (native {native_size}×{native_size}, Lanczos display)", fontsize=8, color=SLATE)
         ax.set_xticks([])
         ax.set_yticks([])
         for spine in ax.spines.values():
@@ -112,7 +112,7 @@ def generate_sample_grid(
             idx = selected[cls_id][row]
             img = np.asarray(images[idx], dtype=np.uint8)
             ax = axes[row, col]
-            ax.imshow(img, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+            ax.imshow(img, cmap="gray", vmin=0, vmax=255, interpolation="lanczos")
             if row == 0:
                 ax.set_title(f"{short_name}\n({full_name})", fontsize=9.5, fontweight="bold", color=NAVY, pad=6)
             ax.set_xlabel(f"train[{idx}]", fontsize=7.5, color=SLATE)
@@ -123,7 +123,7 @@ def generate_sample_grid(
                 spine.set_linewidth(0.8)
 
     fig.suptitle(
-        f"Representative OCTMNIST Training Scans (3 Examples × 4 Classes, Native {native_size}×{native_size})",
+        f"Representative OCTMNIST Training Scans (3 Examples × 4 Classes, Native {native_size}×{native_size}, Lanczos Display)",
         fontsize=12,
         fontweight="bold",
         color=NAVY,
