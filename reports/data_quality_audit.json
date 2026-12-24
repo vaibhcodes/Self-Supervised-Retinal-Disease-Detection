@@ -1,0 +1,46 @@
+{
+  "dataset": "OCTMNIST (MedMNIST v2)",
+  "resolution_audited": "28x28 (uint8)",
+  "available_higher_resolutions": [64, 128, 224],
+  "higher_resolution_audit_status": "Not empirically audited locally due to Zenodo rate-limiting (octmnist_64.npz throttled at 251/312 MB); run download_and_audit.py --config configs/main_224.yaml on Kaggle to measure 224x224.",
+  "patient_identifiers_available": false,
+  "npz_keys": ["train_images", "val_images", "test_images", "train_labels", "val_labels", "test_labels"],
+  "hashing_implementation": {
+    "algorithm": "MD5",
+    "input": "np.ascontiguousarray(row).tobytes() on single-channel uint8 (H, W) array",
+    "cross_split_metric": "len(set(train_hashes) & set(val_hashes)) -> counts unique shared hashes, not affected image instances",
+    "within_split_metric": "len(hashes) - len(set(hashes)) -> counts extra duplicate image instances"
+  },
+  "within_split_exact_duplicates": {
+    "train": {"total_images": 97477, "unique_hashes": 91052, "extra_duplicate_images": 6425, "multi_copy_groups": 5849, "max_multiplicity": 9, "label_conflict_groups": 222, "label_conflict_images": 454},
+    "val": {"total_images": 10832, "unique_hashes": 10725, "extra_duplicate_images": 107, "multi_copy_groups": 107, "max_multiplicity": 2, "label_conflict_groups": 5, "label_conflict_images": 10},
+    "test": {"total_images": 1000, "unique_hashes": 975, "extra_duplicate_images": 25, "multi_copy_groups": 25, "max_multiplicity": 2, "label_conflict_groups": 0, "label_conflict_images": 0}
+  },
+  "cross_split_exact_duplicates": {
+    "train_vs_val": {
+      "unique_shared_hashes": 1334,
+      "train_images_affected": 1535,
+      "val_images_affected": 1349,
+      "val_pct_affected": 12.45,
+      "val_affected_by_class": {"CNV": 962, "Normal": 176, "Drusen": 130, "DME": 81},
+      "label_conflict_hashes": 44,
+      "label_conflict_train_images": 49,
+      "label_conflict_val_images": 45
+    },
+    "train_vs_test": {"unique_shared_hashes": 0, "train_images_affected": 0, "test_images_affected": 0, "label_conflict_hashes": 0},
+    "val_vs_test": {"unique_shared_hashes": 0, "val_images_affected": 0, "test_images_affected": 0, "label_conflict_hashes": 0}
+  },
+  "near_duplicate_scan_28x28": {
+    "val_vs_train": {"cosine_ge_0.9999": 1328, "cosine_ge_0.999": 1559, "cosine_ge_0.995": 2768, "mae_le_0.010": 1581, "linf_le_5_uint8": 1364},
+    "test_vs_train": {"cosine_ge_0.999": 0, "cosine_ge_0.995": 2, "mae_le_0.010": 0, "linf_le_10_uint8": 0},
+    "test_vs_val": {"cosine_ge_0.999": 0, "cosine_ge_0.995": 1, "mae_le_0.010": 0, "linf_le_10_uint8": 0}
+  },
+  "deduplicated_validation_protocol": {
+    "file": "data/octmnist_28/dedup_val_indices.json",
+    "official_val_count": 10832,
+    "no_train_overlap_count": 9483,
+    "strict_unique_val_count": 9391,
+    "removed_train_overlap_count": 1349,
+    "removed_within_val_dup_count": 92
+  }
+}

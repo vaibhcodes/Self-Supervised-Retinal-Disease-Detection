@@ -1,0 +1,8 @@
+scope,split_or_pair,total_or_query_images,unique_hashes,extra_or_affected_images,pct_affected,label_conflict_groups,label_conflict_images
+within_split,train,97477,91052,6425,6.59,222,454
+within_split,val,10832,10725,107,0.99,5,10
+within_split,test,1000,975,25,2.50,0,0
+cross_split,train_vs_val_val_side,10832,1334,1349,12.45,44,45
+cross_split,train_vs_val_train_side,97477,1334,1535,1.57,44,49
+cross_split,train_vs_test,1000,0,0,0.00,0,0
+cross_split,val_vs_test,1000,0,0,0.00,0,0

@@ -1,0 +1,1 @@
+run_id,init,budget,seed,status,best_val_macro_f1,best_epoch,duration_sec,peak_vram_gb,error_message,updated_at

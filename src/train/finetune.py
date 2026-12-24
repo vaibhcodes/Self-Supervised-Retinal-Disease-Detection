@@ -141,6 +141,9 @@ def run_finetune(
     best_model_path = run_dir / "best_model.pt"
     last_ckpt_path = run_dir / "last_checkpoint.pt"
     history_csv_path = run_dir / "train_history.csv"
+    results_history_dir = artifacts_dir / "results" / "training_history"
+    results_history_dir.mkdir(parents=True, exist_ok=True)
+    results_history_csv_path = results_history_dir / f"{run_id}_history.csv"
     val_metrics_path = run_dir / "val_metrics.json"
 
     if resume and val_metrics_path.is_file() and best_model_path.is_file():
@@ -149,6 +152,8 @@ def run_finetune(
         print(f"[{run_id}] Already completed (best_val_macro_f1={existing['best_val_macro_f1']:.4f}); skipping.")
         return existing
 
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     run_start_time = time.perf_counter()
     train_indices = _load_split_indices(cfg, budget=budget, seed=seed)
 
@@ -321,6 +326,7 @@ def run_finetune(
             }
         )
         _write_train_history(history_csv_path, history)
+        _write_train_history(results_history_csv_path, history)
 
         if val_macro_f1 > best_val_macro_f1:
             best_val_macro_f1 = val_macro_f1
@@ -369,6 +375,11 @@ def run_finetune(
             break
 
     total_duration = time.perf_counter() - run_start_time
+    peak_vram_gb = (
+        round(torch.cuda.max_memory_allocated(device) / (1024.0 ** 3), 4)
+        if device.type == "cuda"
+        else 0.0
+    )
     summary = {
         "run_id": run_id,
         "init_mode": init_mode,
@@ -379,6 +390,18 @@ def run_finetune(
         "total_epochs": len(history),
         "best_val_macro_f1": best_val_macro_f1,
         "duration_sec": round(total_duration, 2),
+        "peak_vram_gb": peak_vram_gb,
+        "amp_dtype": str(amp_dtype) if amp_dtype is not None else "float32",
+        "optimization": {
+            "optimizer": "AdamW",
+            "scheduler": "CosineAnnealingLR",
+            "batch_size": batch_size,
+            "weight_decay": weight_decay,
+            "lr": float(ft_cfg["scratch_lr"]) if init_mode == "scratch" else {
+                "backbone_lr": float(ft_cfg["backbone_lr"]),
+                "head_lr": float(ft_cfg["head_lr"]),
+            },
+        },
         "val_metrics": best_val_metrics,
     }
     with val_metrics_path.open("w", encoding="utf-8") as f:

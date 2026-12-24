@@ -10,6 +10,8 @@ from sklearn.metrics import (
     balanced_accuracy_score,
     confusion_matrix,
     f1_score,
+    precision_score,
+    recall_score,
     roc_auc_score,
 )
 
@@ -76,6 +78,18 @@ def compute_classification_metrics(
             y_true_arr, y_pred, labels=labels, average=None, zero_division=0
         )
     ]
+    per_class_precision = [
+        float(v)
+        for v in precision_score(
+            y_true_arr, y_pred, labels=labels, average=None, zero_division=0
+        )
+    ]
+    per_class_recall = [
+        float(v)
+        for v in recall_score(
+            y_true_arr, y_pred, labels=labels, average=None, zero_division=0
+        )
+    ]
     cm = confusion_matrix(y_true_arr, y_pred, labels=labels).tolist()
     ece = compute_ece(y_true_arr, prob_norm, n_bins=15)
 
@@ -99,5 +113,7 @@ def compute_classification_metrics(
         "macro_auroc": macro_auroc,
         "ece": ece,
         "per_class_f1": per_class_f1,
+        "per_class_precision": per_class_precision,
+        "per_class_recall": per_class_recall,
         "confusion_matrix": cm,
     }

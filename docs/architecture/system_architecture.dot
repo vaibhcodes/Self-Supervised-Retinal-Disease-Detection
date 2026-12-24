@@ -1,0 +1,74 @@
+digraph OCT_SSL_Architecture {
+  rankdir=LR;
+  bgcolor="white";
+  fontname="DejaVu Sans";
+  splines=ortho;
+  nodesep=0.35;
+  ranksep=0.55;
+
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.6];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#334155", penwidth=1.3];
+
+  subgraph cluster_p1 {
+    label="PHASE 1 — DATA ACQUISITION";
+    color="#1B365D"; fontcolor="#1B365D"; style="rounded"; penwidth=1.6;
+    octmnist [label="OCTMNIST Dataset\n109,309 OCT Scans | 4 Classes\n(CNV, DME, Drusen, Normal)", fillcolor="#EFF4FA", color="#1B365D"];
+    tr_split [label="Train Split\n97,477 scans", fillcolor="#EFF4FA", color="#1B365D"];
+    va_split [label="Validation Split\n10,832 scans", fillcolor="#EFF4FA", color="#1B365D"];
+    te_split [label="Test Split (Untouched)\n1,000 scans", fillcolor="#EFF4FA", color="#1B365D"];
+    octmnist -> tr_split;
+    octmnist -> va_split;
+    octmnist -> te_split;
+  }
+
+  subgraph cluster_p2 {
+    label="PHASE 2 — DATA PREPARATION";
+    color="#1B365D"; fontcolor="#1B365D"; style="rounded"; penwidth=1.6;
+    audit [label="Integrity Audit & MD5\nDuplicate Detection", fillcolor="#EFF4FA", color="#1B365D"];
+    prep [label="Preprocessing & Norm\n(uint8 mmap, 3-ch)", fillcolor="#EFF4FA", color="#1B365D"];
+    aug [label="OCT-Safe Augmentations\n(No Vertical Flips)", fillcolor="#EFF4FA", color="#1B365D"];
+    samp [label="Stratified Sampling\n6 Budgets × 3 Seeds", fillcolor="#EFF4FA", color="#1B365D"];
+    tr_split -> audit -> prep -> aug -> samp;
+  }
+
+  subgraph cluster_p3 {
+    label="PHASE 3 — MODEL INITIALIZATION";
+    color="#6D28D9"; fontcolor="#6D28D9"; style="rounded"; penwidth=1.6;
+    branch_a [label="Branch A: Random Init\nResNet-18 (Scratch)", fillcolor="#F5F3FF", color="#6D28D9"];
+    branch_b [label="Branch B: ImageNet Init\nResNet-18 (IMAGENET1K)", fillcolor="#F5F3FF", color="#6D28D9"];
+    branch_c [label="Branch C: SimCLR SSL\nUnlabeled Train Only\n(GradCache NT-Xent)", fillcolor="#ECFDF5", color="#0D9488"];
+    aug -> branch_c [label="Unlabeled"];
+    samp -> branch_a;
+    samp -> branch_b;
+  }
+
+  subgraph cluster_p4 {
+    label="PHASE 4 — DOWNSTREAM TRAINING";
+    color="#6D28D9"; fontcolor="#6D28D9"; style="rounded"; penwidth=1.6;
+    finetune [label="4-Class Head & Fine-Tuning\n54 Runs (3×6×3) | AMP\nCheckpoint & --resume", fillcolor="#F5F3FF", color="#6D28D9"];
+    val_sel [label="Validation Selection\nBest Macro-F1 (Test Isolated)", fillcolor="#F5F3FF", color="#6D28D9"];
+    branch_a -> finetune;
+    branch_b -> finetune;
+    branch_c -> finetune [label="best_encoder.pt"];
+    va_split -> val_sel;
+    finetune -> val_sel;
+  }
+
+  subgraph cluster_p5 {
+    label="PHASE 5 — MODEL EVALUATION";
+    color="#15803D"; fontcolor="#15803D"; style="rounded"; penwidth=1.6;
+    test_eval [label="Independent Test Evaluation\nSingle-Pass (1,000 scans)\nAcc, Macro-F1, Prec/Rec,\nROC-AUC, Confusion Matrix", fillcolor="#F0FDF4", color="#15803D"];
+    val_sel -> test_eval;
+    te_split -> test_eval;
+  }
+
+  subgraph cluster_p6 {
+    label="PHASE 6 — RESEARCH ANALYSIS";
+    color="#C2410C"; fontcolor="#C2410C"; style="rounded"; penwidth=1.6;
+    bench [label="Comparative Benchmarking\n& Label Efficiency", fillcolor="#FFF7ED", color="#C2410C"];
+    stats [label="Statistical Comparison,\nLearning Curves & Grad-CAM", fillcolor="#FFF7ED", color="#C2410C"];
+    main_planned [label="Full 224×224 Kaggle Run\n(Planned Execution)", fillcolor="#FFF7ED", color="#C2410C", style="rounded,filled,dashed"];
+    test_eval -> bench -> stats;
+    bench -> main_planned [style=dashed];
+  }
+}

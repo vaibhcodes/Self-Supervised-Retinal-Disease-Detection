@@ -160,6 +160,8 @@ def evaluate_all_runs(cfg: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame]:
                     num_classes=num_classes,
                 )
                 per_class_f1 = metrics["per_class_f1"]
+                per_class_prec = metrics["per_class_precision"]
+                per_class_rec = metrics["per_class_recall"]
                 val_macro_f1 = _load_val_macro_f1(ckpt, run_dir)
 
                 rows.append(
@@ -177,6 +179,14 @@ def evaluate_all_runs(cfg: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame]:
                         "f1_dme": float(per_class_f1[1]),
                         "f1_drusen": float(per_class_f1[2]),
                         "f1_normal": float(per_class_f1[3]),
+                        "prec_cnv": float(per_class_prec[0]),
+                        "prec_dme": float(per_class_prec[1]),
+                        "prec_drusen": float(per_class_prec[2]),
+                        "prec_normal": float(per_class_prec[3]),
+                        "rec_cnv": float(per_class_rec[0]),
+                        "rec_dme": float(per_class_rec[1]),
+                        "rec_drusen": float(per_class_rec[2]),
+                        "rec_normal": float(per_class_rec[3]),
                     }
                 )
 
@@ -205,6 +215,14 @@ def evaluate_all_runs(cfg: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame]:
         "f1_dme",
         "f1_drusen",
         "f1_normal",
+        "prec_cnv",
+        "prec_dme",
+        "prec_drusen",
+        "prec_normal",
+        "rec_cnv",
+        "rec_dme",
+        "rec_drusen",
+        "rec_normal",
     ]
 
     summary_rows: list[dict[str, Any]] = []
@@ -228,7 +246,9 @@ def evaluate_all_runs(cfg: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     summary_df = pd.DataFrame(summary_rows)
     summary_path = results_dir / "summary_mean_std.csv"
+    aggregate_path = results_dir / "aggregate_results.csv"
     summary_df.to_csv(summary_path, index=False)
+    summary_df.to_csv(aggregate_path, index=False)
 
     cm_payload = {
         "class_names": list(cfg.get("class_names", ["CNV", "DME", "Drusen", "Normal"])),

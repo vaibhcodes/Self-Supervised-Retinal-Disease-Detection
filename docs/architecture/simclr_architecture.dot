@@ -1,0 +1,35 @@
+digraph SimCLR_OCT_Pipeline {
+  rankdir=LR;
+  bgcolor="white";
+  fontname="DejaVu Sans";
+  nodesep=0.4;
+  ranksep=0.5;
+
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.6];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#1B365D", penwidth=1.3];
+
+  x_orig [label="Unlabeled OCT Scan x\n(train_images.npy, 97,477)\nNo Labels Used", fillcolor="#EFF4FA", color="#1B365D"];
+  aug_a [label="Augmentation t ~ T\nCrop, HFlip, Jitter\n(No Vertical Flip)", fillcolor="#EFF4FA", color="#1B365D"];
+  aug_b [label="Augmentation t' ~ T\nCrop, HFlip, Jitter\n(No Vertical Flip)", fillcolor="#EFF4FA", color="#1B365D"];
+  view_a [label="Augmented View A (x_i)\n3-Ch Normalized", fillcolor="#EFF4FA", color="#1B365D"];
+  view_b [label="Augmented View B (x_j)\n3-Ch Normalized", fillcolor="#EFF4FA", color="#1B365D"];
+
+  enc_a [label="ResNet-18 Encoder f(.)\n(Shared Weights)", fillcolor="#ECFDF5", color="#0D9488"];
+  enc_b [label="ResNet-18 Encoder f(.)\n(Shared Weights)", fillcolor="#ECFDF5", color="#0D9488"];
+  h_i [label="Representation h_i\n512-dim", fillcolor="#ECFDF5", color="#0D9488"];
+  h_j [label="Representation h_j\n512-dim", fillcolor="#ECFDF5", color="#0D9488"];
+
+  proj [label="Projection Head MLP g(.)\n512 -> 512 (BN+ReLU) -> 128\n+ L2 Normalization", fillcolor="#ECFDF5", color="#0D9488"];
+  z_pair [label="Normalized Embeddings\nz_i, z_j in R^128", fillcolor="#ECFDF5", color="#0D9488"];
+  nt_xent [label="Cosine Similarity & NT-Xent Loss\ntau = 0.2, GradCache (64 -> 256)\nAttract (z_i, z_j), Repel 510 Negatives", fillcolor="#EFF4FA", color="#1B365D"];
+
+  export_enc [label="Extract Pretrained Encoder\nbest_encoder.pt (512-dim)\nDiscard Projection Head g(.)", fillcolor="#F5F3FF", color="#6D28D9"];
+  downstream [label="Downstream 4-Class Classifier\nDropout(0.2) + Linear(512, 4)\nFine-Tune on 1%-100% Labels", fillcolor="#F5F3FF", color="#6D28D9"];
+
+  x_orig -> aug_a -> view_a -> enc_a -> h_i -> proj;
+  x_orig -> aug_b -> view_b -> enc_b -> h_j -> proj;
+  proj -> z_pair -> nt_xent;
+  nt_xent -> enc_a [style=dashed, label="Backprop"];
+  h_i -> export_enc [style=dashed, label="Transfer"];
+  export_enc -> downstream;
+}

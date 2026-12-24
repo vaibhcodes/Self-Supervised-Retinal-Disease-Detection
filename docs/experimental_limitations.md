@@ -1,0 +1,9 @@
+# Experimental & Statistical Limitations
+
+1. **Incomplete 54-Run Grid (Current State):** Only `2 / 54` fine-tuning runs (`scratch_b1_s42`, `imagenet_b1_s42`) and `1 / 3` SimCLR pre-training augmentations (`aug_v1`) have executed so far. No conclusions about SimCLR vs. Scratch/ImageNet label savings can be drawn until all 54 runs complete and are evaluated once on `test`.
+2. **Low Statistical Power (`3` Seeds):** Even upon completion of all 54 runs, each `(init, budget)` cell has `n = 3` seeds (`df = 2`). A two-sided paired $t$-test at $\alpha = 0.05$ requires $|t| \ge 4.303$, meaning moderate true differences can fail to reach statistical significance and $p$-values must be treated as exploratory rather than confirmatory.
+3. **Same-Dataset Seed Reuse:** Across seeds `[42, 123, 456]`, the `100%` budget (`97,477` images) trains on the exact same full training set, so variance across `100%` seeds reflects only optimization/augmentation stochasticity—not independent dataset sampling.
+4. **Upstream OCTMNIST Train–Val Overlap:** `1,349` validation images (`12.45%`) share exact MD5 hashes with `train` (`44` unique shared hashes even have conflicting labels). While `test` (`1,000`) has `0` exact MD5 overlap with `train` or `val`, `val`-based early stopping could slightly favor models that memorize duplicated `train` patterns.
+5. **No Patient Identifiers:** `octmnist.npz` contains only image arrays and class labels; patient-level independence between `train`, `val`, and `test` cannot be verified from the distributed files.
+6. **Pilot Resolution (`28×28` → `64×64`):** Subtle retinal pathologies (small drusen, subretinal fluid) are heavily blurred at `28×28`; pilot findings should not be assumed to transfer identically to `224×224`.
+7. **Non-Clinical Scope:** `OCTMNIST` is a 4-class academic benchmark derived from a single retrospective dataset (Kermany et al., 2018). This pipeline is **not** a clinically validated diagnostic system.

@@ -1,0 +1,39 @@
+{
+  "budget": 1,
+  "seed": 42,
+  "eval_split": "val",
+  "evaluated_models": [
+    "scratch",
+    "imagenet"
+  ],
+  "calibration": {
+    "scratch": {
+      "uncalibrated_ece": 0.016916479581683408,
+      "uncalibrated_brier": 0.3125187363759316,
+      "temperature": 1.0776551961898804,
+      "calibrated_ece": 0.014152037630002393,
+      "calibrated_brier": 0.3121433392282329,
+      "note": "Temperature T fitted on first half of val, evaluated on held-out second half of val (test untouched)."
+    },
+    "imagenet": {
+      "uncalibrated_ece": 0.02301434737684368,
+      "uncalibrated_brier": 0.29298271746436955,
+      "temperature": 1.1298266649246216,
+      "calibrated_ece": 0.02197231513238925,
+      "calibrated_brier": 0.29363236331937265,
+      "note": "Temperature T fitted on first half of val, evaluated on held-out second half of val (test untouched)."
+    }
+  },
+  "selected_correct_indices": [
+    6829,
+    476,
+    1739,
+    6210
+  ],
+  "selected_high_conf_error_indices": [
+    3975,
+    4817,
+    1775,
+    3871
+  ]
+}
