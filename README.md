@@ -8,6 +8,10 @@ Controlled **ResNet-18** benchmark evaluating whether in-domain **SimCLR** self-
 ![NumPy](https://img.shields.io/badge/NumPy-uint8%20mmap-013243?style=flat-square)
 ![Matplotlib](https://img.shields.io/badge/Matplotlib%20%26%20Seaborn-300%20DPI-11557C?style=flat-square)
 
+![Contrastive Self-Supervised Learning for Retinal OCT Classification — Conceptual Overview](docs/images/project_hero.png)
+
+*Conceptual project overview — see **Results and Analysis** below for actual measured experimental curves.*
+
 ---
 
 ## Project Overview
